@@ -13,25 +13,21 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        os:  [ 'ubuntu-latest', 'macOS-latest', 'windows-latest' ]
+        os:  [ 'ubuntu-latest', 'macOS-latest' ]
         ghc: [ '9.2', '9.4', '9.6', '9.8', '9.10', '9.12' ]
         # GitHub runs at most five macOS jobs at once, so a sixth would sit
         # waiting for one of the others and by itself decide when the
         # workflow ended.  Nothing here is macOS-specific; keep the oldest
         # and the newest and let Linux cover the range in between.
-        #
-        # Windows is here for one compiler, because what it is here to test
-        # is the I/O manager and that does not vary by compiler either.
         exclude:
           - { os: macOS-latest,   ghc: '9.4'  }
           - { os: macOS-latest,   ghc: '9.6'  }
           - { os: macOS-latest,   ghc: '9.8'  }
           - { os: macOS-latest,   ghc: '9.10' }
-          - { os: windows-latest, ghc: '9.2'  }
-          - { os: windows-latest, ghc: '9.4'  }
-          - { os: windows-latest, ghc: '9.6'  }
-          - { os: windows-latest, ghc: '9.8'  }
-          - { os: windows-latest, ghc: '9.10' }
+        # Windows needs a GHC with WinIO version 2.
+        include:
+          - { os: windows-latest, ghc: '9.12.5' }
+          - { os: windows-latest, ghc: '9.14.2' }
 
     env:
       target-config: --test-show-details=streaming --enable-tests --disable-benchmarks
@@ -118,6 +114,11 @@ jobs:
 
     - name: Run tests
       run: cabal test ${{ env.target-config }} all
+
+    # The run above used the default, which is still the POSIX one.
+    - name: Run tests under the native I/O manager
+      if: ${{ runner.os == 'Windows' }}
+      run: cabal test ${{ env.target-config }} --test-options="+RTS --io-manager=native -RTS" fast-logger
 
     - name: Run doctest
       if: ${{ runner.os == 'Linux' && matrix.ghc == '9.12' }}
