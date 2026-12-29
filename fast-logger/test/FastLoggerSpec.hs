@@ -7,22 +7,24 @@ module FastLoggerSpec (spec) where
 import Control.Applicative ((<$>))
 #endif
 import Control.Concurrent (getNumCapabilities)
-import Control.Concurrent.Async (concurrently, forConcurrently_)
+import Control.Concurrent.Async (forConcurrently_)
 import Control.Exception (finally)
 import Control.Monad (forM_, when)
 import qualified Data.ByteString.Char8 as BS
-import Data.IORef (newIORef, readIORef, writeIORef)
 import Data.List (sort)
 #if !MIN_VERSION_base(4,11,0)
 import Data.Monoid ((<>))
 #endif
 import Data.String (IsString (fromString))
-import System.Directory (doesFileExist, removeFile, renameFile)
+import System.Directory (doesFileExist, removeFile)
 #if !defined(mingw32_HOST_OS)
+import Control.Concurrent.Async (concurrently)
+import Data.IORef (newIORef, readIORef, writeIORef)
 import qualified GHC.IO.FD as FD
 import GHC.IO.IOMode (IOMode (ReadMode))
-#endif
+import System.Directory (renameFile)
 import System.Timeout (timeout)
+#endif
 import Text.Printf (printf)
 
 import Test.Hspec
