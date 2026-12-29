@@ -1,3 +1,12 @@
+## 3.3.1
+
+On Windows, only GHC 9.12.5 or later in 9.12, or 9.14.2 or later, is
+supported, as in network 4.  Under the POSIX I/O manager there, stdout
+gets LF instead of CRLF.
+
+* Support only WinIO version 2 on Windows
+  [#232](https://github.com/kazu-yamamoto/logger/pull/232)
+
 ## 3.3.0
 
 `pushLogStr` now throws an `IOError` after `rmLoggerSet`.
